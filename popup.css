@@ -1,0 +1,232 @@
+/* popup.css — Aprimo Settings Navigator — light theme */
+
+:root {
+  --white:         #ffffff;
+  --bg:            #f7f7f7;
+  --border:        #e4e4e4;
+  --border-hover:  #cccccc;
+  --text:          #1a1a1a;
+  --text-dim:      #666666;
+  --accent:        #00C4B4;
+  --accent-dark:   #00877d;
+  --accent-light:  #f0fdfb;
+  --accent-border: #b2ebe6;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 288px;
+  background: var(--white);
+  color: var(--text);
+  font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Header ───────────────────────────────── */
+#header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 14px 12px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  gap: 8px;
+}
+
+#logo-area {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#logo-img {
+  border-radius: 5px;
+  flex-shrink: 0;
+}
+
+#app-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+
+#trial-badge {
+  font-size: 11px;
+  font-weight: 600;
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--accent-light);
+  color: var(--accent-dark);
+  border: 1px solid var(--accent-border);
+  letter-spacing: 0.02em;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* ── Not-on-Aprimo state ──────────────────── */
+#not-aprimo-msg {
+  padding: 28px 18px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+#not-aprimo-icon {
+  font-size: 28px;
+  opacity: 0.4;
+}
+
+#not-aprimo-msg p {
+  font-size: 13px;
+  color: var(--text-dim);
+  line-height: 1.6;
+}
+
+#not-aprimo-msg strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* ── Nav list ─────────────────────────────── */
+#nav-list {
+  padding: 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 11px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: #2c2c2c;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.12s, border-color 0.12s, color 0.12s;
+  line-height: 1.4;
+}
+
+.nav-btn:hover {
+  background: var(--accent-light);
+  border-color: var(--accent-border);
+  color: var(--accent-dark);
+}
+
+.nav-btn:active {
+  background: #d6f5f2;
+  border-color: var(--accent);
+}
+
+.nav-btn.is-current {
+  background: var(--accent-light);
+  border-color: var(--accent);
+  color: var(--accent-dark);
+  font-weight: 600;
+}
+
+.nav-icon {
+  font-size: 16px;
+  flex-shrink: 0;
+  width: 22px;
+  text-align: center;
+  line-height: 1;
+}
+
+.nav-label {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Arrow on hover */
+.nav-arrow {
+  opacity: 0;
+  font-size: 11px;
+  color: var(--accent-dark);
+  flex-shrink: 0;
+  transition: opacity 0.12s;
+}
+
+.nav-btn:hover .nav-arrow,
+.nav-btn.is-current .nav-arrow {
+  opacity: 0.7;
+}
+
+/* ── Footer ───────────────────────────────── */
+#footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 10px 10px;
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+  background: var(--bg);
+}
+
+#sidebar-toggle-btn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: 1;
+  padding: 7px 11px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: var(--text-dim);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s, color 0.12s;
+}
+
+#sidebar-toggle-btn:hover {
+  background: var(--accent-light);
+  border-color: var(--accent-border);
+  color: var(--accent-dark);
+}
+
+#sidebar-toggle-btn.sidebar-active {
+  background: var(--accent-light);
+  border-color: var(--accent);
+  color: var(--accent-dark);
+}
+
+kbd {
+  font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+  font-size: 10px;
+  color: var(--text-dim);
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 3px 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: default;
+}

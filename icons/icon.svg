@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <!-- Dark rounded square background -->
+  <rect width="48" height="48" rx="11" fill="#101010"/>
+  <!-- Accent left bar -->
+  <rect x="6" y="10" width="4" height="28" rx="2" fill="#00C4B4"/>
+  <!-- Nav line 1 -->
+  <rect x="14" y="13" width="22" height="2.5" rx="1.25" fill="#e8e8e8" opacity="0.85"/>
+  <!-- Nav line 2 (shorter, accent) -->
+  <rect x="14" y="21.75" width="16" height="2.5" rx="1.25" fill="#00C4B4"/>
+  <!-- Nav line 3 -->
+  <rect x="14" y="30.5" width="19" height="2.5" rx="1.25" fill="#e8e8e8" opacity="0.55"/>
+</svg>
