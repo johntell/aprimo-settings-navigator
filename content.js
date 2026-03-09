@@ -209,11 +209,13 @@ chrome.runtime.sendMessage({ type: 'GET_SIDEBAR_STATE' }, (response) => {
 
 // ── SPA navigation — update active item as URL changes ────────────
 let lastPath = location.pathname;
+let lastHash = location.hash;
 
 // Watch for URL changes via title mutations (common SPA pattern)
 const titleObserver = new MutationObserver(() => {
-  if (location.pathname !== lastPath) {
+  if (location.pathname !== lastPath || location.hash !== lastHash) {
     lastPath = location.pathname;
+    lastHash = location.hash;
     updateActiveItems();
   }
 });
@@ -226,8 +228,9 @@ if (titleEl) {
   titleObserver.observe(document.head, { childList: true, subtree: true });
 }
 
-// Also catch history API navigation
+// Also catch history API navigation and hash-only changes (MarketingOps SPA)
 window.addEventListener('popstate', updateActiveItems);
+window.addEventListener('hashchange', updateActiveItems);
 
 // Aprimo uses pushState for SPA routing — intercept it
 (function patchHistory() {
