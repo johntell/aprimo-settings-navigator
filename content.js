@@ -145,6 +145,54 @@ function buildSidebar() {
       });
     }, 600);
   });
+
+  // ── Client homepage section ──────────────────────────────────────
+  const clientSection = document.createElement('div');
+  clientSection.id = 'aprimo-nav-client';
+  clientSection.innerHTML = `
+    <label class="aprimo-nav-notes-label">Client Homepage</label>
+    <input id="aprimo-nav-client-url" type="url" placeholder="https://client.com" spellcheck="false" autocomplete="off" />
+    <div id="aprimo-nav-client-btns" hidden>
+      <a id="aprimo-client-images" class="aprimo-client-btn" target="_blank" rel="noopener">🖼 Images</a>
+      <a id="aprimo-client-pdfs"   class="aprimo-client-btn" target="_blank" rel="noopener">📄 PDFs</a>
+      <a id="aprimo-client-yt"     class="aprimo-client-btn" target="_blank" rel="noopener">▶ YouTube</a>
+    </div>
+  `;
+  sidebar.appendChild(clientSection);
+
+  const clientInput = document.getElementById('aprimo-nav-client-url');
+  const clientBtns  = document.getElementById('aprimo-nav-client-btns');
+  const clientKey   = `client_url_trial${trialNum}`;
+  let clientSaveTimer;
+
+  function updateClientBtns(val) {
+    const trimmed = val.trim();
+    if (!trimmed) { clientBtns.hidden = true; return; }
+    clientBtns.hidden = false;
+    // Extract hostname for search queries, fall back to raw value
+    let query = trimmed;
+    try { query = new URL(trimmed).hostname.replace(/^www\./, ''); } catch (_) {}
+    document.getElementById('aprimo-client-images').href =
+      `https://www.google.com/search?q=${encodeURIComponent(query)}&tbm=isch&tbs=isz:l`;
+    document.getElementById('aprimo-client-pdfs').href =
+      `https://www.google.com/search?q=site:${encodeURIComponent(query)}+filetype:pdf`;
+    document.getElementById('aprimo-client-yt').href =
+      `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
+  }
+
+  chrome.storage.local.get(clientKey, (result) => {
+    const saved = result[clientKey] ?? '';
+    clientInput.value = saved;
+    updateClientBtns(saved);
+  });
+
+  clientInput.addEventListener('input', () => {
+    updateClientBtns(clientInput.value);
+    clearTimeout(clientSaveTimer);
+    clientSaveTimer = setTimeout(() => {
+      chrome.storage.local.set({ [clientKey]: clientInput.value });
+    }, 600);
+  });
 }
 
 // ── Layout push ───────────────────────────────────────────────────
