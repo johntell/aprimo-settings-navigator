@@ -218,65 +218,6 @@
   background: #ffffff !important;
 }
 
-/* ── Client homepage ─────────────────────────────────── */
-#aprimo-nav-client {
-  flex-shrink: 0;
-  padding: 10px 10px 14px;
-  border-top: 1px solid #eeeeee !important;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-
-#aprimo-nav-client-url {
-  width: 100% !important;
-  background: #f7f7f7 !important;
-  border: 1px solid #e0e0e0 !important;
-  border-radius: 7px !important;
-  padding: 7px 9px !important;
-  font-size: 12px !important;
-  font-family: system-ui, sans-serif !important;
-  color: #2c2c2c !important;
-  box-sizing: border-box !important;
-  outline: none !important;
-  transition: border-color 0.12s !important;
-}
-
-#aprimo-nav-client-url:focus {
-  border-color: #00C4B4 !important;
-  background: #ffffff !important;
-}
-
-#aprimo-nav-client-btns {
-  display: flex !important;
-  gap: 5px !important;
-}
-
-.aprimo-client-btn {
-  flex: 1 !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 4px !important;
-  padding: 6px 4px !important;
-  border-radius: 7px !important;
-  background: #f0fdfb !important;
-  border: 1px solid #b2ebe6 !important;
-  color: #007a70 !important;
-  font-size: 11px !important;
-  font-weight: 600 !important;
-  text-decoration: none !important;
-  cursor: pointer !important;
-  transition: background 0.12s, border-color 0.12s !important;
-  white-space: nowrap !important;
-}
-
-.aprimo-client-btn:hover {
-  background: #d6f5f2 !important;
-  border-color: #00A89A !important;
-  color: #005f57 !important;
-  text-decoration: none !important;
-}
 
 /* ── Dividers ────────────────────────────────────────── */
 .aprimo-nav-divider {

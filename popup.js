@@ -7,7 +7,7 @@
 
   // ── 2. Check if we're on an Aprimo trial page (DAM or MarketingOps) ──
   // Matches both trial*.dam.aprimo.com and trial*.aprimo.com
-  const match = url.match(/^https:\/\/trial(\d+)\.(?:dam\.)?aprimo\.com(\/[^?#]*)?(#[^?]*)?/);
+  const match = url.match(/^https:\/\/trial(\d+)\.(?:dam\.)?aprimo\.com(\/[^?#]*)?(#.*)?/);
 
   if (!match) {
     document.getElementById('not-aprimo-msg').hidden = false;

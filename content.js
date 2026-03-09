@@ -19,6 +19,10 @@ const NAV_ITEMS = [
   { id: 'uieditor',   label: 'UI Editor',          icon: '⚙️', path: '/dam/management/contenttypes',                                      domain: 'dam',          dividerAfter: true },
   { id: 'spaces',     label: 'Manage Spaces',      icon: '🗃️', path: '/dam/management/spaces',                                           domain: 'dam' },
   { id: 'branding',   label: 'Branding',           icon: '🎨', path: '/dam/management/brandportals',                                      domain: 'dam',          dividerAfter: true },
+  { id: 'extattribs', label: 'Extended Attributes',icon: '🏷️', path: '/MarketingOps/#/management/ExtendedAttributes',                      domain: 'marketingops' },
+  { id: 'workflows',  label: 'Workflow Templates', icon: '🔄', path: '/MarketingOps/#/mo?PageID=12141&NavItem=WorkflowTemplates',           domain: 'marketingops' },
+  { id: 'datacoll',   label: 'Data Collection',    icon: '📊', path: '/MarketingOps/#/mo?PageID=12141&NavItem=DataCollectionTemplates',    domain: 'marketingops' },
+  { id: 'checklists', label: 'Checklists',         icon: '✅', path: '/MarketingOps/#/mo?PageID=12141&NavItem=StepChecklists',             domain: 'marketingops', dividerAfter: true },
   { id: 'rules',      label: 'Rules',              icon: '📋', path: '/dam/management/rules',                                             domain: 'dam' },
   { id: 'users',      label: 'Users',              icon: '👤', path: '/MarketingOps/#/management/Users',                                  domain: 'marketingops' },
   { id: 'groups',     label: 'User Groups',        icon: '👥', path: '/MarketingOps/#/management/Groups',                                 domain: 'marketingops' },
@@ -146,53 +150,6 @@ function buildSidebar() {
     }, 600);
   });
 
-  // ── Client homepage section ──────────────────────────────────────
-  const clientSection = document.createElement('div');
-  clientSection.id = 'aprimo-nav-client';
-  clientSection.innerHTML = `
-    <label class="aprimo-nav-notes-label">Client Homepage</label>
-    <input id="aprimo-nav-client-url" type="url" placeholder="https://client.com" spellcheck="false" autocomplete="off" />
-    <div id="aprimo-nav-client-btns" hidden>
-      <a id="aprimo-client-images" class="aprimo-client-btn" target="_blank" rel="noopener">🖼 Images</a>
-      <a id="aprimo-client-pdfs"   class="aprimo-client-btn" target="_blank" rel="noopener">📄 PDFs</a>
-      <a id="aprimo-client-yt"     class="aprimo-client-btn" target="_blank" rel="noopener">▶ YouTube</a>
-    </div>
-  `;
-  sidebar.appendChild(clientSection);
-
-  const clientInput = document.getElementById('aprimo-nav-client-url');
-  const clientBtns  = document.getElementById('aprimo-nav-client-btns');
-  const clientKey   = `client_url_trial${trialNum}`;
-  let clientSaveTimer;
-
-  function updateClientBtns(val) {
-    const trimmed = val.trim();
-    if (!trimmed) { clientBtns.hidden = true; return; }
-    clientBtns.hidden = false;
-    // Extract hostname for search queries, fall back to raw value
-    let query = trimmed;
-    try { query = new URL(trimmed).hostname.replace(/^www\./, ''); } catch (_) {}
-    document.getElementById('aprimo-client-images').href =
-      `https://www.google.com/search?q=${encodeURIComponent(query)}&tbm=isch&tbs=isz:l`;
-    document.getElementById('aprimo-client-pdfs').href =
-      `https://www.google.com/search?q=site:${encodeURIComponent(query)}+filetype:pdf`;
-    document.getElementById('aprimo-client-yt').href =
-      `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
-  }
-
-  chrome.storage.local.get(clientKey, (result) => {
-    const saved = result[clientKey] ?? '';
-    clientInput.value = saved;
-    updateClientBtns(saved);
-  });
-
-  clientInput.addEventListener('input', () => {
-    updateClientBtns(clientInput.value);
-    clearTimeout(clientSaveTimer);
-    clientSaveTimer = setTimeout(() => {
-      chrome.storage.local.set({ [clientKey]: clientInput.value });
-    }, 600);
-  });
 }
 
 // ── Layout push ───────────────────────────────────────────────────
@@ -295,14 +252,49 @@ window.addEventListener('hashchange', updateActiveItems);
 })();
 
 // ── Keyboard shortcut fallback ────────────────────────────────────
-// Chrome's command registration via manifest can be unreliable (conflicts,
-// not set by user, service worker dormant). This keydown listener in the
-// content script is a guaranteed fallback — Alt+Shift+A toggles directly.
-window.addEventListener('keydown', (e) => {
+// Chrome's command registration via manifest can be unreliable. This listener
+// is the guaranteed fallback. We also inject it into same-origin iframes
+// (e.g. the WorkflowDesigner) which capture keyboard focus away from the
+// parent window.
+function keyHandler(e) {
   if (e.altKey && e.shiftKey && e.code === 'KeyA' && !e.ctrlKey && !e.metaKey) {
     e.preventDefault();
     e.stopPropagation();
-    // Toggle via background so storage stays in sync
     chrome.runtime.sendMessage({ type: 'TOGGLE_SIDEBAR' });
   }
-}, true); // capture phase so it fires before the page sees it
+}
+
+window.addEventListener('keydown', keyHandler, true);
+
+function addKeyListenerToFrame(frame) {
+  const attach = () => {
+    try {
+      const win = frame.contentWindow;
+      if (!win) return;
+      // Remove first to avoid duplicates on re-attach
+      win.removeEventListener('keydown', keyHandler, true);
+      win.addEventListener('keydown', keyHandler, true);
+    } catch (_) {
+      // Cross-origin iframes will throw — silently skip
+    }
+  };
+  // Attach immediately (in case already loaded) AND after each load
+  // so navigation inside the iframe doesn't lose the listener
+  attach();
+  frame.addEventListener('load', attach);
+}
+
+// Attach to any iframes already on the page
+document.querySelectorAll('iframe').forEach(addKeyListenerToFrame);
+
+// Watch for iframes added dynamically (e.g. WorkflowDesigner loaded after nav)
+const iframeObserver = new MutationObserver((mutations) => {
+  for (const m of mutations) {
+    for (const node of m.addedNodes) {
+      if (node.nodeType !== 1) continue;
+      if (node.tagName === 'IFRAME') addKeyListenerToFrame(node);
+      node.querySelectorAll && node.querySelectorAll('iframe').forEach(addKeyListenerToFrame);
+    }
+  }
+});
+iframeObserver.observe(document.documentElement, { childList: true, subtree: true });
