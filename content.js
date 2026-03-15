@@ -1,49 +1,87 @@
-// content.js — Aprimo Settings Navigator sidebar injected into trial pages
+// content.js — Aprimo Settings Navigator sidebar
 
-// Guard: only activate on trial*.dam.aprimo.com OR trial*.aprimo.com hostnames
-if (!/^trial\d+\.(?:dam\.)?aprimo\.com$/.test(location.hostname)) {
-  // Not a trial environment — do nothing
-  throw new Error('Aprimo Settings Navigator: not a trial environment, skipping.');
+// Guard: only activate on pages with DAM or MarketingOps paths.
+// This prevents the script from running on unrelated pages that happen to
+// match the broad host patterns in manifest.json (e.g. aprimo.com login page).
+const _relevantPaths = ['/dam', '/MarketingOps', '/Assets', '/System'];
+if (!_relevantPaths.some(p => location.pathname.startsWith(p))) {
+  throw new Error('Aprimo Settings Navigator: not a relevant page, skipping.');
 }
 
-// domain: 'dam'          → https://trial{n}.dam.aprimo.com{path}
-// domain: 'marketingops' → https://trial{n}.aprimo.com{path}
+// ── Nav item definitions ──────────────────────────────────────────
+// mode: 'all'          → shown in both DAM and Productivity modes
+// mode: 'dam'          → shown in DAM mode only
+// mode: 'productivity' → shown in Productivity mode only
+// domain: 'dam'          → routes to the *.dam.aprimo.com origin
+// domain: 'marketingops' → routes to the *.aprimo.com origin
 const NAV_ITEMS = [
-  { id: 'home',       label: 'Home',              icon: '🏠', path: '/dam',                                                               domain: 'dam' },
-  { id: 'browse',     label: 'Browse',             icon: '🖼️', path: '/Assets/Records/Browse',                                             domain: 'dam' },
-  { id: 'opshome',    label: 'Operations Home',    icon: '🔧', path: '/MarketingOps/#/my-aprimo',                                      domain: 'marketingops', dividerAfter: true },
-  { id: 'quickstart', label: 'Quick-Start Guide',  icon: '⚡', path: '/System/Guides/home',                                               domain: 'dam' },
-  { id: 'classify',   label: 'Classifications',    icon: '🗂️', path: '/System/Classifications',                                           domain: 'dam' },
-  { id: 'fields',     label: 'Field Definitions',  icon: '📝', path: '/System/FieldDefinitions',                                          domain: 'dam' },
-  { id: 'facets',     label: 'Facet Config',       icon: '🔍', path: '/System/Guides/Engine/EnterpriseSearchGuides/RegisteredFacets',     domain: 'dam' },
-  { id: 'uieditor',   label: 'UI Editor',          icon: '⚙️', path: '/dam/management/contenttypes',                                      domain: 'dam',          dividerAfter: true },
-  { id: 'spaces',     label: 'Manage Spaces',      icon: '🗃️', path: '/dam/management/spaces',                                           domain: 'dam' },
-  { id: 'branding',   label: 'Branding',           icon: '🎨', path: '/dam/management/brandportals',                                      domain: 'dam',          dividerAfter: true },
-  { id: 'extattribs', label: 'Extended Attributes',icon: '🏷️', path: '/MarketingOps/#/management/ExtendedAttributes',                      domain: 'marketingops' },
-  { id: 'workflows',  label: 'Workflow Templates', icon: '🔄', path: '/MarketingOps/#/mo?PageID=12141&NavItem=WorkflowTemplates',           domain: 'marketingops' },
-  { id: 'datacoll',   label: 'Data Collection',    icon: '📊', path: '/MarketingOps/#/mo?PageID=12141&NavItem=DataCollectionTemplates',    domain: 'marketingops' },
-  { id: 'checklists', label: 'Checklists',         icon: '✅', path: '/MarketingOps/#/mo?PageID=12141&NavItem=StepChecklists',             domain: 'marketingops', dividerAfter: true },
-  { id: 'rules',      label: 'Rules',              icon: '📋', path: '/dam/management/rules',                                             domain: 'dam' },
-  { id: 'users',      label: 'Users',              icon: '👤', path: '/MarketingOps/#/management/Users',                                  domain: 'marketingops' },
-  { id: 'groups',     label: 'User Groups',        icon: '👥', path: '/MarketingOps/#/management/Groups',                                 domain: 'marketingops' },
-  { id: 'sysparams',  label: 'System Parameters',  icon: '🔩', path: '/MarketingOps/#/management/SystemParameters',                       domain: 'marketingops' },
+  { id: 'home',       label: 'Home',               icon: '🏠', path: '/dam',                                                               domain: 'dam',          mode: 'all' },
+  { id: 'browse',     label: 'Browse',              icon: '🖼️', path: '/Assets/Records/Browse',                                             domain: 'dam',          mode: 'all',          dividerAfter: true },
+  { id: 'opshome',    label: 'Operations Home',     icon: '🔧', path: '/MarketingOps/#/my-aprimo',                                          domain: 'marketingops', mode: 'productivity', dividerAfter: true },
+  { id: 'admin',      label: 'Administration',      icon: '🛠️', path: '/MarketingOps/#/management/home',                                    domain: 'marketingops', mode: 'all' },
+  { id: 'quickstart', label: 'Quick-Start Guide',   icon: '⚡', path: '/System/Guides/home',                                               domain: 'dam',          mode: 'dam' },
+  { id: 'classify',   label: 'Classifications',     icon: '🗂️', path: '/System/Classifications',                                           domain: 'dam',          mode: 'dam' },
+  { id: 'fields',     label: 'Field Definitions',   icon: '📝', path: '/System/FieldDefinitions',                                          domain: 'dam',          mode: 'dam' },
+  { id: 'facets',     label: 'Facet Config',        icon: '🔍', path: '/System/Guides/Engine/EnterpriseSearchGuides/RegisteredFacets',     domain: 'dam',          mode: 'dam' },
+  { id: 'uieditor',   label: 'UI Editor',           icon: '⚙️', path: '/dam/management/contenttypes',                                      domain: 'dam',          mode: 'dam',          dividerAfter: true },
+  { id: 'spaces',     label: 'Manage Spaces',       icon: '🗃️', path: '/dam/management/spaces',                                           domain: 'dam',          mode: 'dam' },
+  { id: 'branding',   label: 'Branding',            icon: '🎨', path: '/dam/management/brandportals',                                      domain: 'dam',          mode: 'dam',          dividerAfter: true },
+  { id: 'extattribs', label: 'Extended Attributes', icon: '🏷️', path: '/MarketingOps/#/management/ExtendedAttributes',                     domain: 'marketingops', mode: 'productivity' },
+  { id: 'workflows',  label: 'Workflow Templates',  icon: '🔄', path: '/MarketingOps/#/mo?PageID=12141&NavItem=WorkflowTemplates',          domain: 'marketingops', mode: 'productivity' },
+  { id: 'datacoll',   label: 'Data Collection',     icon: '📊', path: '/MarketingOps/#/mo?PageID=12141&NavItem=DataCollectionTemplates',   domain: 'marketingops', mode: 'productivity' },
+  { id: 'checklists', label: 'Checklists',          icon: '✅', path: '/MarketingOps/#/mo?PageID=12141&NavItem=StepChecklists',            domain: 'marketingops', mode: 'productivity', dividerAfter: true },
+  { id: 'rules',      label: 'Rules',               icon: '📋', path: '/dam/management/rules',                                             domain: 'dam',          mode: 'dam' },
+  { id: 'bizrules',   label: 'Business Rules',      icon: '⚖️', path: '/MarketingOps/#/management/BusinessRules',                          domain: 'marketingops', mode: 'productivity' },
+  { id: 'users',      label: 'Users',               icon: '👤', path: '/MarketingOps/#/management/Users',                                  domain: 'marketingops', mode: 'all' },
+  { id: 'groups',     label: 'User Groups',         icon: '👥', path: '/MarketingOps/#/management/Groups',                                 domain: 'marketingops', mode: 'all' },
+  { id: 'sysparams',  label: 'System Parameters',   icon: '🔩', path: '/MarketingOps/#/management/SystemParameters',                       domain: 'marketingops', mode: 'productivity' },
 ];
 
-function buildItemUrl(trialNum, item) {
-  if (item.domain === 'marketingops') {
-    return `https://trial${trialNum}.aprimo.com${item.path}`;
-  }
-  return `https://trial${trialNum}.dam.aprimo.com${item.path}`;
+// ── Environment detection ─────────────────────────────────────────
+// Derives the DAM and Operations base origins from the current hostname.
+// Works for trial environments, production (mo.dam.aprimo.com), and
+// custom brand portals (*.demobrandportal.com).
+function getBaseUrls() {
+  const { hostname, protocol } = location;
+
+  const trialDam = hostname.match(/^(trial\d+)\.dam\.aprimo\.com$/);
+  if (trialDam) return { dam: `${protocol}//${hostname}`, ops: `${protocol}//${trialDam[1]}.aprimo.com` };
+
+  const trialOps = hostname.match(/^(trial\d+)\.aprimo\.com$/);
+  if (trialOps) return { dam: `${protocol}//${trialOps[1]}.dam.aprimo.com`, ops: `${protocol}//${hostname}` };
+
+  const dam = hostname.match(/^(.+)\.dam\.aprimo\.com$/);
+  if (dam) return { dam: `${protocol}//${hostname}`, ops: `${protocol}//${dam[1]}.aprimo.com` };
+
+  const ops = hostname.match(/^(.+)\.aprimo\.com$/);
+  if (ops) return { dam: `${protocol}//${ops[1]}.dam.aprimo.com`, ops: `${protocol}//${hostname}` };
+
+  // Custom domain (brand portals, etc.) — use current origin for both
+  return { dam: location.origin, ops: location.origin };
 }
 
-// ── Trial number ──────────────────────────────────────────────────
-function getTrialNum() {
-  const m = location.hostname.match(/^trial(\d+)\.(?:dam\.)?aprimo\.com$/);
-  return m ? m[1] : '?';
+function getEnvLabel() {
+  const m = location.hostname.match(/^(trial\d+)\.(?:dam\.)?aprimo\.com$/);
+  return m ? `trial${m[1]}` : location.hostname;
+}
+
+// Returns a stable key shared by both the DAM and MarketingOps domains of the
+// same environment, so notes persist regardless of which side the user is on.
+// e.g. trial121.dam.aprimo.com AND trial121.aprimo.com → "trial121"
+//      mo.dam.aprimo.com        AND mo.aprimo.com       → "mo"
+function getEnvKey() {
+  const h = location.hostname;
+  const m = h.match(/^(.+?)\.(?:dam\.)?aprimo\.com$/);
+  if (m) return m[1];
+  return h; // custom domains (brand portals etc.)
+}
+
+function buildItemUrl(item) {
+  const { dam, ops } = getBaseUrls();
+  return (item.domain === 'marketingops' ? ops : dam) + item.path;
 }
 
 // ── Active item detection ─────────────────────────────────────────
-// Paths that must match exactly (they're prefixes of other nav items)
 const EXACT_MATCH_PATHS = new Set(['/dam', '/dam/']);
 
 function isItemActive(itemPath) {
@@ -56,11 +94,51 @@ function isItemActive(itemPath) {
 
 // ── Sidebar element ───────────────────────────────────────────────
 let sidebar = null;
+let currentMode = 'dam';
+
+function getVisibleItems(mode) {
+  if (mode === 'both') return NAV_ITEMS;
+  return NAV_ITEMS.filter(item => item.mode === 'all' || item.mode === mode);
+}
+
+function renderNavItems(mode) {
+  const nav = document.getElementById('aprimo-nav-items');
+  if (!nav) return;
+  nav.innerHTML = '';
+  const visible = getVisibleItems(mode);
+  visible.forEach((item, idx) => {
+    const a = document.createElement('a');
+    a.className = 'aprimo-nav-item';
+    a.href = buildItemUrl(item);
+    a.setAttribute('data-path', item.path);
+    a.setAttribute('title', item.label);
+    a.innerHTML = `
+      <span class="aprimo-nav-icon">${item.icon}</span>
+      <span class="aprimo-nav-label">${item.label}</span>
+    `;
+    if (isItemActive(item.path)) a.classList.add('aprimo-nav-item--active');
+    nav.appendChild(a);
+    // Render divider after the last item in a consecutive dividerAfter group.
+    // This lets browse and opshome both carry the flag, but only the last
+    // visible one actually renders the divider line.
+    if (item.dividerAfter && idx < visible.length - 1 && !visible[idx + 1].dividerAfter) {
+      const hr = document.createElement('hr');
+      hr.className = 'aprimo-nav-divider';
+      nav.appendChild(hr);
+    }
+  });
+}
+
+function updateModeButtons() {
+  const modeEl = document.getElementById('aprimo-nav-mode');
+  if (!modeEl) return;
+  modeEl.querySelectorAll('.aprimo-mode-btn').forEach(btn => {
+    btn.classList.toggle('aprimo-mode-btn--active', btn.getAttribute('data-mode') === currentMode);
+  });
+}
 
 function buildSidebar() {
   if (sidebar) return;
-
-  const trialNum = getTrialNum();
 
   sidebar = document.createElement('div');
   sidebar.id = 'aprimo-nav-sidebar';
@@ -81,35 +159,19 @@ function buildSidebar() {
   `;
   sidebar.appendChild(header);
 
-  // Trial badge
-  const trialEl = document.createElement('div');
-  trialEl.id = 'aprimo-nav-trial';
-  trialEl.textContent = `trial${trialNum}`;
-  sidebar.appendChild(trialEl);
+  // Mode selector
+  const modeEl = document.createElement('div');
+  modeEl.id = 'aprimo-nav-mode';
+  modeEl.innerHTML = `
+    <button class="aprimo-mode-btn" data-mode="dam">DAM</button>
+    <button class="aprimo-mode-btn" data-mode="productivity">Productivity</button>
+    <button class="aprimo-mode-btn" data-mode="both">Both</button>
+  `;
+  sidebar.appendChild(modeEl);
 
-  // Nav items
+  // Nav items (populated after mode loads from storage)
   const nav = document.createElement('nav');
   nav.id = 'aprimo-nav-items';
-
-  for (const item of NAV_ITEMS) {
-    const a = document.createElement('a');
-    a.className = 'aprimo-nav-item';
-    a.href = buildItemUrl(trialNum, item);
-    a.setAttribute('data-path', item.path);
-    a.setAttribute('title', item.label);
-    a.innerHTML = `
-      <span class="aprimo-nav-icon">${item.icon}</span>
-      <span class="aprimo-nav-label">${item.label}</span>
-    `;
-    if (isItemActive(item.path)) a.classList.add('aprimo-nav-item--active');
-    nav.appendChild(a);
-    if (item.dividerAfter) {
-      const hr = document.createElement('hr');
-      hr.className = 'aprimo-nav-divider';
-      nav.appendChild(hr);
-    }
-  }
-
   sidebar.appendChild(nav);
 
   // Notes section
@@ -129,10 +191,22 @@ function buildSidebar() {
     chrome.runtime.sendMessage({ type: 'SIDEBAR_CLOSED_BY_USER' });
   });
 
+  // Mode buttons
+  modeEl.querySelectorAll('.aprimo-mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const newMode = btn.getAttribute('data-mode');
+      if (newMode === currentMode) return;
+      currentMode = newMode;
+      chrome.storage.local.set({ nav_mode: currentMode });
+      updateModeButtons();
+      renderNavItems(currentMode);
+    });
+  });
+
   // Notes: load saved value then auto-save on input
   const notesArea  = document.getElementById('aprimo-nav-notes-area');
   const notesSaved = document.getElementById('aprimo-nav-notes-saved');
-  const notesKey   = `notes_trial${trialNum}`;
+  const notesKey   = `notes_${getEnvKey()}`;
   let saveTimer;
 
   chrome.storage.local.get(notesKey, (result) => {
@@ -150,11 +224,15 @@ function buildSidebar() {
     }, 600);
   });
 
+  // Load saved mode then render nav items
+  chrome.storage.local.get('nav_mode', (result) => {
+    currentMode = result['nav_mode'] ?? 'dam';
+    updateModeButtons();
+    renderNavItems(currentMode);
+  });
 }
 
 // ── Layout push ───────────────────────────────────────────────────
-// Inject a persistent <style> in <head> using a CSS custom property.
-// The header bar (damui1) is excluded — it doesn't respond reliably.
 let sidebarIsOpen = false;
 let layoutStyleEl = null;
 
@@ -208,7 +286,7 @@ chrome.runtime.onMessage.addListener((message) => {
 
 // ── Initial state on page load ────────────────────────────────────
 chrome.runtime.sendMessage({ type: 'GET_SIDEBAR_STATE' }, (response) => {
-  if (chrome.runtime.lastError) return; // extension context gone
+  if (chrome.runtime.lastError) return;
   if (response?.open) setSidebarVisible(true);
 });
 
@@ -216,7 +294,6 @@ chrome.runtime.sendMessage({ type: 'GET_SIDEBAR_STATE' }, (response) => {
 let lastPath = location.pathname;
 let lastHash = location.hash;
 
-// Watch for URL changes via title mutations (common SPA pattern)
 const titleObserver = new MutationObserver(() => {
   if (location.pathname !== lastPath || location.hash !== lastHash) {
     lastPath = location.pathname;
@@ -229,20 +306,17 @@ const titleEl = document.querySelector('title');
 if (titleEl) {
   titleObserver.observe(titleEl, { childList: true, subtree: true, characterData: true });
 } else {
-  // Fallback: observe head for title being added
   titleObserver.observe(document.head, { childList: true, subtree: true });
 }
 
-// Also catch history API navigation and hash-only changes (MarketingOps SPA)
 window.addEventListener('popstate', updateActiveItems);
 window.addEventListener('hashchange', updateActiveItems);
 
-// Aprimo uses pushState for SPA routing — intercept it
 (function patchHistory() {
   const orig = history.pushState.bind(history);
   history.pushState = function (...args) {
     orig(...args);
-    setTimeout(updateActiveItems, 50); // small delay for URL to settle
+    setTimeout(updateActiveItems, 50);
   };
   const origReplace = history.replaceState.bind(history);
   history.replaceState = function (...args) {
@@ -251,11 +325,7 @@ window.addEventListener('hashchange', updateActiveItems);
   };
 })();
 
-// ── Keyboard shortcut fallback ────────────────────────────────────
-// Chrome's command registration via manifest can be unreliable. This listener
-// is the guaranteed fallback. We also inject it into same-origin iframes
-// (e.g. the WorkflowDesigner) which capture keyboard focus away from the
-// parent window.
+// ── Keyboard shortcut ─────────────────────────────────────────────
 function keyHandler(e) {
   if (e.altKey && e.shiftKey && e.code === 'KeyA' && !e.ctrlKey && !e.metaKey) {
     e.preventDefault();
@@ -271,23 +341,16 @@ function addKeyListenerToFrame(frame) {
     try {
       const win = frame.contentWindow;
       if (!win) return;
-      // Remove first to avoid duplicates on re-attach
       win.removeEventListener('keydown', keyHandler, true);
       win.addEventListener('keydown', keyHandler, true);
-    } catch (_) {
-      // Cross-origin iframes will throw — silently skip
-    }
+    } catch (_) {}
   };
-  // Attach immediately (in case already loaded) AND after each load
-  // so navigation inside the iframe doesn't lose the listener
   attach();
   frame.addEventListener('load', attach);
 }
 
-// Attach to any iframes already on the page
 document.querySelectorAll('iframe').forEach(addKeyListenerToFrame);
 
-// Watch for iframes added dynamically (e.g. WorkflowDesigner loaded after nav)
 const iframeObserver = new MutationObserver((mutations) => {
   for (const m of mutations) {
     for (const node of m.addedNodes) {

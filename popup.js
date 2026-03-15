@@ -5,36 +5,69 @@
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   const url = tab?.url ?? '';
 
-  // ── 2. Check if we're on an Aprimo trial page (DAM or MarketingOps) ──
-  // Matches both trial*.dam.aprimo.com and trial*.aprimo.com
-  const match = url.match(/^https:\/\/trial(\d+)\.(?:dam\.)?aprimo\.com(\/[^?#]*)?(#.*)?/);
+  // ── 2. Parse URL and check it's a supported Aprimo/brand-portal page ──
+  let hostname = '';
+  let currentPath = '/';
+  try {
+    const u = new URL(url);
+    hostname = u.hostname;
+    currentPath = u.pathname + u.hash;
+  } catch (_) {}
 
-  if (!match) {
+  const isSupportedHost = /\.aprimo\.com$/.test(hostname) || /\.demobrandportal\.com$/.test(hostname);
+  const isSupportedPath = ['/dam', '/MarketingOps', '/Assets', '/System'].some(p => currentPath.startsWith(p));
+
+  if (!isSupportedHost || !isSupportedPath) {
     document.getElementById('not-aprimo-msg').hidden = false;
     return;
   }
 
-  const trialNum    = match[1];                          // e.g. "117"
-  const currentPath = (match[2] ?? '/') + (match[3] ?? ''); // pathname + hash
+  // ── 3. Derive DAM / Operations base URLs from the current hostname ──
+  function getBaseUrls(h) {
+    const trialDam = h.match(/^(trial\d+)\.dam\.aprimo\.com$/);
+    if (trialDam) return { dam: `https://${h}`, ops: `https://${trialDam[1]}.aprimo.com` };
 
-  // ── 3. Trial badge ───────────────────────────────────────────────
-  document.getElementById('trial-badge').textContent = `trial${trialNum}`;
+    const trialOps = h.match(/^(trial\d+)\.aprimo\.com$/);
+    if (trialOps) return { dam: `https://${trialOps[1]}.dam.aprimo.com`, ops: `https://${h}` };
 
-  // ── 4. Nav items ─────────────────────────────────────────────────
+    const dam = h.match(/^(.+)\.dam\.aprimo\.com$/);
+    if (dam) return { dam: `https://${h}`, ops: `https://${dam[1]}.aprimo.com` };
+
+    const ops = h.match(/^(.+)\.aprimo\.com$/);
+    if (ops) return { dam: `https://${ops[1]}.dam.aprimo.com`, ops: `https://${h}` };
+
+    return { dam: `https://${h}`, ops: `https://${h}` };
+  }
+
+  function getEnvLabel(h) {
+    const m = h.match(/^(trial\d+)\.(?:dam\.)?aprimo\.com$/);
+    return m ? `trial${m[1]}` : h;
+  }
+
+  const { dam: damBase, ops: opsBase } = getBaseUrls(hostname);
+
+  // ── 4. Environment badge ─────────────────────────────────────────
+  document.getElementById('trial-badge').textContent = getEnvLabel(hostname);
+
+  // ── 5. Nav items ─────────────────────────────────────────────────
   const { navItems } = await chrome.runtime.sendMessage({ type: 'GET_NAV_ITEMS' });
 
   const navList = document.getElementById('nav-list');
   navList.hidden = false;
 
-  for (const item of navItems) {
+  const tabOrigin = new URL(url).origin;
+
+  const exactPaths = new Set(['/dam', '/dam/']);
+
+  navItems.forEach((item, idx) => {
     const btn = document.createElement('button');
     btn.className = 'nav-btn';
 
-    // Determine if this nav item matches the current page
-    // Only consider DAM items current on a DAM URL, and marketingops items on a marketingops URL
-    const isOnDam = /\.dam\.aprimo\.com/.test(url);
-    const domainMatches = item.domain === 'marketingops' ? !isOnDam : isOnDam;
-    const exactPaths = new Set(['/dam', '/dam/']);
+    const dest = (item.domain === 'marketingops' ? opsBase : damBase) + item.path;
+
+    // Active detection: check both origin match and path match
+    const itemOrigin = new URL(item.domain === 'marketingops' ? opsBase : damBase).origin;
+    const domainMatches = tabOrigin === itemOrigin;
     const isCurrent = domainMatches && (
       exactPaths.has(item.path)
         ? (currentPath === item.path || currentPath === item.path.replace(/\/$/, '') || currentPath === item.path.replace(/\/?$/, '/'))
@@ -50,17 +83,21 @@
     `;
 
     btn.addEventListener('click', () => {
-      const dest = item.domain === 'marketingops'
-        ? `https://trial${trialNum}.aprimo.com${item.path}`
-        : `https://trial${trialNum}.dam.aprimo.com${item.path}`;
       chrome.tabs.update(tab.id, { url: dest });
       window.close();
     });
 
     navList.appendChild(btn);
-  }
 
-  // ── 5. Sidebar toggle state ──────────────────────────────────────
+    // Render divider after the last item in a consecutive dividerAfter group
+    if (item.dividerAfter && idx < navItems.length - 1 && !navItems[idx + 1].dividerAfter) {
+      const hr = document.createElement('hr');
+      hr.className = 'nav-divider';
+      navList.appendChild(hr);
+    }
+  });
+
+  // ── 6. Sidebar toggle state ──────────────────────────────────────
   const storageKey = `sidebar_open_${tab.id}`;
   const stored = await chrome.storage.session.get(storageKey);
   let sidebarOpen = stored[storageKey] ?? false;

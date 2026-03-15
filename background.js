@@ -1,27 +1,27 @@
 // background.js — Aprimo Settings Navigator service worker
 // Single source of truth for nav items + sidebar toggle state.
 
-// domain: 'dam'          → https://trial{n}.dam.aprimo.com{path}
-// domain: 'marketingops' → https://trial{n}.aprimo.com{path}
 const NAV_ITEMS = [
-  { id: 'home',       label: 'Home',              icon: '🏠', path: '/dam',                                                               domain: 'dam' },
-  { id: 'browse',     label: 'Browse',             icon: '🖼️', path: '/Assets/Records/Browse',                                             domain: 'dam' },
-  { id: 'opshome',    label: 'Operations Home',    icon: '🔧', path: '/MarketingOps/#/my-aprimo',                                      domain: 'marketingops' },
-  { id: 'quickstart', label: 'Quick-Start Guide',  icon: '⚡', path: '/System/Guides/home',                                               domain: 'dam' },
-  { id: 'classify',   label: 'Classifications',    icon: '🗂️', path: '/System/Classifications',                                           domain: 'dam' },
-  { id: 'fields',     label: 'Field Definitions',  icon: '📝', path: '/System/FieldDefinitions',                                          domain: 'dam' },
-  { id: 'facets',     label: 'Facet Config',       icon: '🔍', path: '/System/Guides/Engine/EnterpriseSearchGuides/RegisteredFacets',     domain: 'dam' },
-  { id: 'uieditor',   label: 'UI Editor',          icon: '⚙️', path: '/dam/management/contenttypes',                                      domain: 'dam' },
-  { id: 'spaces',     label: 'Manage Spaces',      icon: '🗃️', path: '/dam/management/spaces',                                           domain: 'dam' },
-  { id: 'branding',   label: 'Branding',           icon: '🎨', path: '/dam/management/brandportals',                                      domain: 'dam' },
-  { id: 'extattribs', label: 'Extended Attributes',icon: '🏷️', path: '/MarketingOps/#/management/ExtendedAttributes',                      domain: 'marketingops' },
-  { id: 'workflows',  label: 'Workflow Templates', icon: '🔄', path: '/MarketingOps/#/mo?PageID=12141&NavItem=WorkflowTemplates',           domain: 'marketingops' },
-  { id: 'datacoll',   label: 'Data Collection',    icon: '📊', path: '/MarketingOps/#/mo?PageID=12141&NavItem=DataCollectionTemplates',    domain: 'marketingops' },
-  { id: 'checklists', label: 'Checklists',         icon: '✅', path: '/MarketingOps/#/mo?PageID=12141&NavItem=StepChecklists',             domain: 'marketingops' },
-  { id: 'rules',      label: 'Rules',              icon: '📋', path: '/dam/management/rules',                                             domain: 'dam' },
-  { id: 'users',      label: 'Users',              icon: '👤', path: '/MarketingOps/#/management/Users',                                  domain: 'marketingops' },
-  { id: 'groups',     label: 'User Groups',        icon: '👥', path: '/MarketingOps/#/management/Groups',                                 domain: 'marketingops' },
-  { id: 'sysparams',  label: 'System Parameters',  icon: '🔩', path: '/MarketingOps/#/management/SystemParameters',                       domain: 'marketingops' },
+  { id: 'home',       label: 'Home',               icon: '🏠', path: '/dam',                                                               domain: 'dam',          mode: 'all' },
+  { id: 'browse',     label: 'Browse',              icon: '🖼️', path: '/Assets/Records/Browse',                                             domain: 'dam',          mode: 'all',          dividerAfter: true },
+  { id: 'opshome',    label: 'Operations Home',     icon: '🔧', path: '/MarketingOps/#/my-aprimo',                                          domain: 'marketingops', mode: 'productivity', dividerAfter: true },
+  { id: 'admin',      label: 'Administration',      icon: '🛠️', path: '/MarketingOps/#/management/home',                                    domain: 'marketingops', mode: 'all' },
+  { id: 'quickstart', label: 'Quick-Start Guide',   icon: '⚡', path: '/System/Guides/home',                                               domain: 'dam',          mode: 'dam' },
+  { id: 'classify',   label: 'Classifications',     icon: '🗂️', path: '/System/Classifications',                                           domain: 'dam',          mode: 'dam' },
+  { id: 'fields',     label: 'Field Definitions',   icon: '📝', path: '/System/FieldDefinitions',                                          domain: 'dam',          mode: 'dam' },
+  { id: 'facets',     label: 'Facet Config',        icon: '🔍', path: '/System/Guides/Engine/EnterpriseSearchGuides/RegisteredFacets',     domain: 'dam',          mode: 'dam' },
+  { id: 'uieditor',   label: 'UI Editor',           icon: '⚙️', path: '/dam/management/contenttypes',                                      domain: 'dam',          mode: 'dam',          dividerAfter: true },
+  { id: 'spaces',     label: 'Manage Spaces',       icon: '🗃️', path: '/dam/management/spaces',                                           domain: 'dam',          mode: 'dam' },
+  { id: 'branding',   label: 'Branding',            icon: '🎨', path: '/dam/management/brandportals',                                      domain: 'dam',          mode: 'dam',          dividerAfter: true },
+  { id: 'extattribs', label: 'Extended Attributes', icon: '🏷️', path: '/MarketingOps/#/management/ExtendedAttributes',                     domain: 'marketingops', mode: 'productivity' },
+  { id: 'workflows',  label: 'Workflow Templates',  icon: '🔄', path: '/MarketingOps/#/mo?PageID=12141&NavItem=WorkflowTemplates',          domain: 'marketingops', mode: 'productivity' },
+  { id: 'datacoll',   label: 'Data Collection',     icon: '📊', path: '/MarketingOps/#/mo?PageID=12141&NavItem=DataCollectionTemplates',   domain: 'marketingops', mode: 'productivity' },
+  { id: 'checklists', label: 'Checklists',          icon: '✅', path: '/MarketingOps/#/mo?PageID=12141&NavItem=StepChecklists',            domain: 'marketingops', mode: 'productivity', dividerAfter: true },
+  { id: 'rules',      label: 'Rules',               icon: '📋', path: '/dam/management/rules',                                             domain: 'dam',          mode: 'dam' },
+  { id: 'bizrules',   label: 'Business Rules',      icon: '⚖️', path: '/MarketingOps/#/management/BusinessRules',                          domain: 'marketingops', mode: 'productivity' },
+  { id: 'users',      label: 'Users',               icon: '👤', path: '/MarketingOps/#/management/Users',                                  domain: 'marketingops', mode: 'all' },
+  { id: 'groups',     label: 'User Groups',         icon: '👥', path: '/MarketingOps/#/management/Groups',                                 domain: 'marketingops', mode: 'all' },
+  { id: 'sysparams',  label: 'System Parameters',   icon: '🔩', path: '/MarketingOps/#/management/SystemParameters',                       domain: 'marketingops', mode: 'productivity' },
 ];
 
 // ── Keyboard shortcut ─────────────────────────────────────────────
