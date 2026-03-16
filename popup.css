@@ -7,10 +7,13 @@
   --border-hover:  #cccccc;
   --text:          #1a1a1a;
   --text-dim:      #666666;
+  --text-xs:       #999999;
   --accent:        #00C4B4;
   --accent-dark:   #00877d;
   --accent-light:  #f0fdfb;
   --accent-border: #b2ebe6;
+  --danger:        #e53e3e;
+  --danger-light:  #fff5f5;
 }
 
 *, *::before, *::after {
@@ -19,8 +22,13 @@
   padding: 0;
 }
 
+/* Ensure hidden attribute always wins regardless of CSS specificity */
+[hidden] {
+  display: none !important;
+}
+
 html, body {
-  width: 288px;
+  width: 360px;
   background: var(--white);
   color: var(--text);
   font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
@@ -34,12 +42,17 @@ html, body {
   flex-direction: column;
 }
 
+/* Fixed height only when the custom config panel is active */
+#root.root--configure {
+  height: 560px;
+}
+
 /* ── Header ───────────────────────────────── */
 #header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 13px 14px 12px;
+  padding: 11px 14px 10px;
   border-bottom: 1px solid var(--border);
   flex-shrink: 0;
   gap: 8px;
@@ -67,7 +80,7 @@ html, body {
   font-size: 11px;
   font-weight: 600;
   font-family: 'JetBrains Mono', 'Fira Code', monospace;
-  padding: 3px 9px;
+  padding: 2px 8px;
   border-radius: 999px;
   background: var(--accent-light);
   color: var(--accent-dark);
@@ -79,28 +92,89 @@ html, body {
 
 /* ── Not-on-Aprimo state ──────────────────── */
 #not-aprimo-msg {
-  padding: 28px 18px 24px;
-  text-align: center;
+  padding: 10px 14px;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
 }
 
 #not-aprimo-icon {
-  font-size: 28px;
-  opacity: 0.4;
+  font-size: 16px;
+  opacity: 0.5;
+  flex-shrink: 0;
 }
 
 #not-aprimo-msg p {
-  font-size: 13px;
+  font-size: 12px;
   color: var(--text-dim);
-  line-height: 1.6;
+  line-height: 1.4;
 }
 
 #not-aprimo-msg strong {
   color: var(--text);
   font-weight: 600;
+}
+
+/* ── Tab bar ──────────────────────────────── */
+#tab-bar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 8px 5px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  flex-shrink: 0;
+}
+
+.tab-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  min-width: 34px;
+  padding: 0 8px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 0.1s, border-color 0.1s;
+  color: var(--text-dim);
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.tab-btn--text {
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+  color: var(--text-dim);
+  letter-spacing: 0.01em;
+}
+
+.tab-btn:hover {
+  background: var(--accent-light);
+  border-color: var(--accent-border);
+  color: var(--accent-dark);
+}
+
+.tab-btn--active {
+  background: var(--accent-light);
+  border-color: var(--accent);
+  color: var(--accent-dark);
+}
+
+/* star tab active uses a different tint to distinguish */
+.tab-btn[data-tab="custom"].tab-btn--active {
+  background: #fffbeb;
+  border-color: #f6c90e;
+  color: #92740a;
+}
+
+.tab-sep {
+  display: none;
 }
 
 /* ── Nav list ─────────────────────────────── */
@@ -109,6 +183,8 @@ html, body {
   display: flex;
   flex-direction: column;
   gap: 1px;
+  overflow-y: auto;
+  flex: 1;
 }
 
 .nav-btn {
@@ -163,7 +239,6 @@ html, body {
   text-overflow: ellipsis;
 }
 
-/* Arrow on hover */
 .nav-arrow {
   opacity: 0;
   font-size: 11px;
@@ -182,6 +257,390 @@ html, body {
   border: none;
   border-top: 1px solid var(--border);
   margin: 4px 6px;
+}
+
+/* ── Custom config panel ──────────────────── */
+#custom-panel {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  flex: 1;
+  min-height: 0;
+}
+
+.custom-section-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-xs);
+  padding: 8px 10px 4px;
+}
+
+#custom-reset-btn {
+  font-size: 10px;
+  font-weight: 600;
+  font-family: inherit;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-xs);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 2px 7px;
+  cursor: pointer;
+  transition: color 0.1s, border-color 0.1s, background 0.1s;
+  flex-shrink: 0;
+}
+
+#custom-reset-btn:hover {
+  color: var(--danger);
+  border-color: #feb2b2;
+  background: var(--danger-light);
+}
+
+/* Item list */
+#custom-items-wrap {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 120px;
+}
+
+#custom-items-list {
+  padding: 0 6px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.cfg-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 5px;
+  border-radius: 7px;
+  transition: background 0.1s;
+  cursor: default;
+}
+
+.cfg-row:hover {
+  background: var(--bg);
+}
+
+.cfg-row--hidden {
+  opacity: 0.4;
+}
+
+.cfg-row--divider-after {
+  border-bottom: 2px solid var(--accent-border);
+  margin-bottom: 3px;
+  padding-bottom: 5px;
+}
+
+.cfg-row--dragging {
+  opacity: 0.35;
+}
+
+.cfg-row--drag-over {
+  background: var(--accent-light);
+  outline: 1px solid var(--accent-border);
+  border-radius: 7px;
+}
+
+/* Drag handle */
+.cfg-drag-handle {
+  flex-shrink: 0;
+  width: 14px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--border-hover);
+  cursor: grab;
+  user-select: none;
+  line-height: 1;
+  transition: color 0.1s;
+}
+
+.cfg-row:hover .cfg-drag-handle {
+  color: var(--text-dim);
+}
+
+.cfg-drag-handle:active {
+  cursor: grabbing;
+}
+
+/* Toggle button (eye icon) */
+.cfg-toggle {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+  color: var(--border-hover);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.1s;
+  padding: 0;
+  line-height: 1;
+}
+
+.cfg-toggle--on {
+  color: var(--accent-dark);
+}
+
+.cfg-toggle:hover {
+  color: var(--text-dim);
+}
+
+.cfg-toggle--on:hover {
+  color: var(--accent);
+}
+
+.cfg-icon {
+  font-size: 15px;
+  width: 20px;
+  text-align: center;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.cfg-label {
+  flex: 1;
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text);
+  min-width: 0;
+}
+
+.cfg-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+/* Small icon action buttons */
+.cfg-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--text-dim);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.1s, border-color 0.1s, color 0.1s;
+  padding: 0;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.cfg-btn:hover {
+  background: var(--bg);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.cfg-btn:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+.cfg-btn:disabled:hover {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-dim);
+}
+
+.cfg-divider-btn--on {
+  background: var(--accent-light);
+  border-color: var(--accent-border);
+  color: var(--accent-dark);
+}
+
+.cfg-del-btn:hover {
+  background: var(--danger-light);
+  border-color: #feb2b2;
+  color: var(--danger);
+}
+
+/* Add custom item section */
+#custom-add-wrap {
+  flex-shrink: 0;
+  padding-bottom: 6px;
+  border-top: 1px solid var(--border);
+}
+
+#custom-url-input,
+#custom-label-input {
+  display: block;
+  width: 100%;
+  padding: 6px 9px;
+  font-size: 12.5px;
+  font-family: inherit;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--white);
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.12s;
+  margin: 0 10px;
+  width: calc(100% - 20px);
+}
+
+#custom-url-input:focus,
+#custom-label-input:focus {
+  border-color: var(--accent);
+}
+
+#custom-url-preview {
+  font-size: 11px;
+  padding: 3px 10px 4px;
+  min-height: 18px;
+}
+
+.url-preview--ok {
+  color: var(--accent-dark);
+}
+
+.url-preview--err {
+  color: var(--danger);
+}
+
+.custom-form-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px 0;
+}
+
+/* Emoji picker */
+#emoji-picker-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+#custom-emoji-btn {
+  width: 36px;
+  height: 32px;
+  flex-shrink: 0;
+  font-size: 16px;
+  text-align: center;
+  font-family: inherit;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--white);
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 0.12s;
+  padding: 0;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#custom-emoji-btn:hover {
+  border-color: var(--accent);
+}
+
+#emoji-picker {
+  position: absolute;
+  bottom: calc(100% + 5px);
+  left: 0;
+  width: 228px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.14);
+  z-index: 200;
+  overflow: hidden;
+}
+
+#emoji-search {
+  display: block;
+  width: 100%;
+  padding: 7px 10px;
+  font-size: 12px;
+  font-family: inherit;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  outline: none;
+  background: var(--bg);
+  color: var(--text);
+}
+
+#emoji-grid {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 5px;
+  gap: 1px;
+  max-height: 190px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.emoji-item {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  border-radius: 6px;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  padding: 0;
+  line-height: 1;
+  transition: background 0.1s;
+}
+
+.emoji-item:hover {
+  background: var(--accent-light);
+}
+
+.custom-form-row #custom-label-input {
+  margin: 0;
+  width: auto;
+  flex: 1;
+}
+
+#custom-add-btn {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  background: var(--accent);
+  border: none;
+  border-radius: 7px;
+  color: var(--white);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.12s, opacity 0.12s;
+  white-space: nowrap;
+}
+
+#custom-add-btn:hover:not(:disabled) {
+  background: var(--accent-dark);
+}
+
+#custom-add-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 
 /* ── Footer ───────────────────────────────── */

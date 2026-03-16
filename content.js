@@ -85,7 +85,8 @@ function buildItemUrl(item) {
 const EXACT_MATCH_PATHS = new Set(['/dam', '/dam/']);
 
 function isItemActive(itemPath) {
-  const p = location.pathname + location.hash;
+  // Include search params so custom links with ?query=… can match
+  const p = location.pathname + location.search + location.hash;
   if (EXACT_MATCH_PATHS.has(itemPath)) {
     return p === itemPath || p === itemPath.replace(/\/$/, '') || p === itemPath + '/';
   }
@@ -95,17 +96,58 @@ function isItemActive(itemPath) {
 // ── Sidebar element ───────────────────────────────────────────────
 let sidebar = null;
 let currentMode = 'dam';
+let cachedCustomConfig = null;
 
+/** Merge built-in NAV_ITEMS with user-created custom items. */
+function getAllItemsById() {
+  const map = {};
+  NAV_ITEMS.forEach(item => { map[item.id] = item; });
+  const custom = cachedCustomConfig?.customItems ?? [];
+  custom.forEach(ci => { map[ci.id] = { ...ci, mode: 'all', custom: true }; });
+  return map;
+}
+
+/**
+ * Returns the ordered, mode-filtered list of items to show.
+ * When a custom config exists, uses its explicit order/hidden/divider data.
+ * Otherwise falls back to the default NAV_ITEMS behaviour.
+ */
 function getVisibleItems(mode) {
-  if (mode === 'both') return NAV_ITEMS;
-  return NAV_ITEMS.filter(item => item.mode === 'all' || item.mode === mode);
+  const cfg = cachedCustomConfig;
+
+  if (mode === 'custom') {
+    // Custom mode: apply user's order/hidden config; falls back to all items if not configured
+    let items;
+    if (cfg?.order?.length) {
+      const byId = getAllItemsById();
+      items = cfg.order.map(id => byId[id]).filter(Boolean);
+      const hiddenSet = new Set(cfg.hidden ?? []);
+      items = items.filter(item => !hiddenSet.has(item.id));
+    } else {
+      items = [
+        ...NAV_ITEMS,
+        ...(cfg?.customItems ?? []).map(ci => ({ ...ci, mode: 'all', custom: true })),
+      ];
+    }
+    return items; // No mode filter — user chose what to include
+  }
+
+  // DAM / Productivity / All: always use original NAV_ITEMS order, ignore custom config
+  let items = NAV_ITEMS.slice();
+  if (mode !== 'both') {
+    items = items.filter(item => item.mode === 'all' || item.mode === mode);
+  }
+  return items;
 }
 
 function renderNavItems(mode) {
   const nav = document.getElementById('aprimo-nav-items');
   if (!nav) return;
   nav.innerHTML = '';
+  const cfg = cachedCustomConfig;
+  const hasCustomOrder = cfg?.order?.length > 0;
   const visible = getVisibleItems(mode);
+
   visible.forEach((item, idx) => {
     const a = document.createElement('a');
     a.className = 'aprimo-nav-item';
@@ -118,13 +160,23 @@ function renderNavItems(mode) {
     `;
     if (isItemActive(item.path)) a.classList.add('aprimo-nav-item--active');
     nav.appendChild(a);
-    // Render divider after the last item in a consecutive dividerAfter group.
-    // This lets browse and opshome both carry the flag, but only the last
-    // visible one actually renders the divider line.
-    if (item.dividerAfter && idx < visible.length - 1 && !visible[idx + 1].dividerAfter) {
-      const hr = document.createElement('hr');
-      hr.className = 'aprimo-nav-divider';
-      nav.appendChild(hr);
+
+    // Divider logic:
+    // Custom mode uses cfg.dividers; all other modes use the original dividerAfter flags.
+    const useCustomDividers = mode === 'custom' && hasCustomOrder;
+    const hasDivider = useCustomDividers
+      ? (cfg.dividers ?? []).includes(item.id)
+      : !!item.dividerAfter;
+
+    if (hasDivider && idx < visible.length - 1) {
+      // For original modes, suppress when the next item also carries dividerAfter
+      // (consecutive-group logic prevents stacked dividers on mode switch)
+      const shouldRender = useCustomDividers ? true : !visible[idx + 1].dividerAfter;
+      if (shouldRender) {
+        const hr = document.createElement('hr');
+        hr.className = 'aprimo-nav-divider';
+        nav.appendChild(hr);
+      }
     }
   });
 }
@@ -163,9 +215,10 @@ function buildSidebar() {
   const modeEl = document.createElement('div');
   modeEl.id = 'aprimo-nav-mode';
   modeEl.innerHTML = `
-    <button class="aprimo-mode-btn" data-mode="dam">DAM</button>
-    <button class="aprimo-mode-btn" data-mode="productivity">Productivity</button>
-    <button class="aprimo-mode-btn" data-mode="both">Both</button>
+    <button class="aprimo-mode-btn" data-mode="both"         title="All">All</button>
+    <button class="aprimo-mode-btn" data-mode="dam"          title="DAM">🖼️</button>
+    <button class="aprimo-mode-btn" data-mode="productivity" title="Productivity">🛠️</button>
+    <button class="aprimo-mode-btn" data-mode="custom"       title="Custom / Favourites">⭐</button>
   `;
   sidebar.appendChild(modeEl);
 
@@ -224,8 +277,9 @@ function buildSidebar() {
     }, 600);
   });
 
-  // Load saved mode then render nav items
-  chrome.storage.local.get('nav_mode', (result) => {
+  // Load saved mode + custom config then render nav items
+  chrome.storage.local.get(['nav_mode', 'nav_custom_config'], (result) => {
+    cachedCustomConfig = result['nav_custom_config'] ?? null;
     currentMode = result['nav_mode'] ?? 'dam';
     updateModeButtons();
     renderNavItems(currentMode);
@@ -281,6 +335,23 @@ function updateActiveItems() {
 chrome.runtime.onMessage.addListener((message) => {
   if (message.type === 'SET_SIDEBAR') {
     setSidebarVisible(message.open);
+  }
+});
+
+// ── Live config sync — re-render sidebar when popup changes settings ──
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== 'local') return;
+  if (changes.nav_custom_config) {
+    cachedCustomConfig = changes.nav_custom_config.newValue ?? null;
+    if (sidebar) renderNavItems(currentMode);
+  }
+  if (changes.nav_mode) {
+    const newMode = changes.nav_mode.newValue;
+    if (newMode && newMode !== currentMode) {
+      currentMode = newMode;
+      updateModeButtons();
+      if (sidebar) renderNavItems(currentMode);
+    }
   }
 });
 

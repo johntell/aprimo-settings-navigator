@@ -121,15 +121,15 @@
 
 .aprimo-mode-btn {
   flex: 1 !important;
-  padding: 5px 4px !important;
+  padding: 5px 2px !important;
   margin: 0 !important;
   border: 1px solid #e0e0e0 !important;
   border-radius: 6px !important;
   background: #f7f7f7 !important;
   color: #888888 !important;
-  font-size: 11px !important;
+  font-size: 15px !important;
   font-weight: 600 !important;
-  letter-spacing: 0.04em !important;
+  letter-spacing: 0 !important;
   cursor: pointer !important;
   transition: background 0.12s, border-color 0.12s, color 0.12s !important;
   text-align: center !important;
@@ -145,6 +145,12 @@
   background: #f0fdfb !important;
   border-color: #b2ebe6 !important;
   color: #007a70 !important;
+}
+
+/* "All" text button stays legible at smaller size */
+.aprimo-mode-btn[data-mode="both"] {
+  font-size: 11px !important;
+  letter-spacing: 0.04em !important;
 }
 
 .aprimo-mode-btn--active {
