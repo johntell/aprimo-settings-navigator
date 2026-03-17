@@ -5,7 +5,7 @@ A lightweight Chrome extension for quickly jumping between configuration areas i
 ## Features
 
 - **Popup menu** — click the toolbar icon to see all nav areas and jump instantly
-- **Sidebar mode** — toggle a persistent left-side panel with one click (or `Alt+Shift+A`)
+- **Sidebar mode** — toggle a persistent left-side panel with one click (or `Alt+A`)
 - **Auto-detects trial number** — works on any `trial*.dam.aprimo.com` URL
 - **Highlights current page** — shows which area you're in right now
 
@@ -34,12 +34,12 @@ A lightweight Chrome extension for quickly jumping between configuration areas i
 - Navigate to any `trial*.dam.aprimo.com` page
 - Click the extension icon → popup shows all nav areas, highlighted by current page
 - Click any item to navigate instantly
-- Click **Show Sidebar** (or press `Alt+Shift+A`) to toggle the left sidebar
+- Click **Show Sidebar** (or press `Alt+A`) to toggle the left sidebar
 - The sidebar slides in from the left and persists as you navigate within the SPA
 
 ## Keyboard Shortcut
 
-`Alt+Shift+A` — toggle the sidebar. Can be changed at `chrome://extensions/shortcuts`.
+`Alt+A` — toggle the sidebar. Can be changed at `chrome://extensions/shortcuts`.
 
 ## File Structure
 
