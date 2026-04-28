@@ -40,6 +40,7 @@ html, body {
 #root {
   display: flex;
   flex-direction: column;
+  max-height: 600px;
 }
 
 /* Fixed height only when the custom config panel is active */
@@ -185,43 +186,56 @@ html, body {
   gap: 1px;
   overflow-y: auto;
   flex: 1;
+  min-height: 0;
 }
 
-.nav-btn {
+.nav-item-wrap {
+  position: relative;
   display: flex;
-  align-items: center;
-  gap: 10px;
+  align-items: stretch;
   width: 100%;
-  padding: 9px 11px;
   background: transparent;
   border: 1px solid transparent;
   border-radius: 10px;
   color: #2c2c2c;
-  font-family: inherit;
-  font-size: 13px;
   font-weight: 500;
-  cursor: pointer;
-  text-align: left;
   transition: background 0.12s, border-color 0.12s, color 0.12s;
-  line-height: 1.4;
 }
 
-.nav-btn:hover {
+.nav-item-wrap:hover {
   background: var(--accent-light);
   border-color: var(--accent-border);
   color: var(--accent-dark);
 }
 
-.nav-btn:active {
-  background: #d6f5f2;
-  border-color: var(--accent);
-}
-
-.nav-btn.is-current {
+.nav-item-wrap.is-current {
   background: var(--accent-light);
   border-color: var(--accent);
   color: var(--accent-dark);
   font-weight: 600;
+}
+
+.nav-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 9px 38px 9px 11px;
+  background: transparent;
+  border: none;
+  border-radius: 9px;
+  color: inherit;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: inherit;
+  cursor: pointer;
+  text-align: left;
+  line-height: 1.4;
+}
+
+.nav-btn:active {
+  background: #d6f5f2;
 }
 
 .nav-icon {
@@ -239,17 +253,42 @@ html, body {
   text-overflow: ellipsis;
 }
 
-.nav-arrow {
+/* "Open in new tab" icon button */
+.nav-newtab-btn {
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--text-dim);
+  cursor: pointer;
   opacity: 0;
-  font-size: 11px;
-  color: var(--accent-dark);
-  flex-shrink: 0;
-  transition: opacity 0.12s;
+  transition: opacity 0.12s, background 0.12s, color 0.12s, border-color 0.12s;
+  padding: 0;
+  line-height: 1;
 }
 
-.nav-btn:hover .nav-arrow,
-.nav-btn.is-current .nav-arrow {
-  opacity: 0.7;
+.nav-item-wrap:hover .nav-newtab-btn,
+.nav-item-wrap.is-current .nav-newtab-btn {
+  opacity: 0.65;
+}
+
+.nav-newtab-btn:hover {
+  background: var(--white);
+  border-color: var(--accent-border);
+  color: var(--accent-dark);
+  opacity: 1;
+}
+
+.nav-newtab-btn svg {
+  display: block;
 }
 
 /* ── Dividers ─────────────────────────────── */

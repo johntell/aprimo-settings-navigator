@@ -189,10 +189,11 @@
 }
 
 .aprimo-nav-item {
+  position: relative !important;
   display: flex !important;
   align-items: center !important;
   gap: 9px !important;
-  padding: 8px 11px !important;
+  padding: 8px 38px 8px 11px !important;
   margin: 0 !important;
   border-radius: 9px !important;
   color: #2c2c2c !important;
@@ -212,6 +213,46 @@
   height: auto !important;
   text-transform: none !important;
   letter-spacing: normal !important;
+}
+
+/* "Open in new tab" icon button */
+.aprimo-nav-newtab-btn {
+  position: absolute !important;
+  right: 4px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  width: 26px !important;
+  height: 26px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: 6px !important;
+  color: #888888 !important;
+  cursor: pointer !important;
+  opacity: 0 !important;
+  transition: opacity 0.12s, background 0.12s, color 0.12s, border-color 0.12s !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  line-height: 1 !important;
+  font-family: inherit !important;
+  box-sizing: border-box !important;
+}
+
+.aprimo-nav-item:hover .aprimo-nav-newtab-btn {
+  opacity: 0.7 !important;
+}
+
+.aprimo-nav-newtab-btn:hover {
+  background: #ffffff !important;
+  border-color: #b2ebe6 !important;
+  color: #007a70 !important;
+  opacity: 1 !important;
+}
+
+.aprimo-nav-newtab-btn svg {
+  display: block !important;
 }
 
 .aprimo-nav-item:hover {

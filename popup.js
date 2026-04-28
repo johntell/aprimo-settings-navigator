@@ -106,9 +106,6 @@
     navList.innerHTML = '';
     const items = getNavItems(mode);
     items.forEach((item, idx) => {
-      const btn = document.createElement('button');
-      btn.className = 'nav-btn';
-
       const dest = buildItemUrl(item);
       const itemOrigin = new URL(item.domain === 'marketingops' ? opsBase : damBase).origin;
       const domainMatches = tabOrigin === itemOrigin;
@@ -117,18 +114,36 @@
           ? (currentPath === item.path || currentPath === item.path.replace(/\/$/, '') || currentPath === item.path + '/')
           : currentPath.startsWith(item.path)
       );
-      if (isCurrent) btn.classList.add('is-current');
 
+      const wrap = document.createElement('div');
+      wrap.className = 'nav-item-wrap';
+      if (isCurrent) wrap.classList.add('is-current');
+
+      const btn = document.createElement('button');
+      btn.className = 'nav-btn';
       btn.innerHTML = `
         <span class="nav-icon">${item.icon}</span>
         <span class="nav-label">${item.label}</span>
-        <span class="nav-arrow">↗</span>
       `;
       btn.addEventListener('click', () => {
         chrome.tabs.update(chromeTab.id, { url: dest });
         window.close();
       });
-      navList.appendChild(btn);
+      wrap.appendChild(btn);
+
+      const newTabBtn = document.createElement('button');
+      newTabBtn.className = 'nav-newtab-btn';
+      newTabBtn.title = 'Open in new tab';
+      newTabBtn.setAttribute('aria-label', 'Open in new tab');
+      newTabBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>';
+      newTabBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        chrome.tabs.create({ url: dest, active: true });
+        window.close();
+      });
+      wrap.appendChild(newTabBtn);
+
+      navList.appendChild(wrap);
 
       // Divider rendering:
       // Custom mode uses cfg.dividers; all other modes use the original dividerAfter flags.

@@ -150,16 +150,34 @@ function renderNavItems(mode) {
   const visible = getVisibleItems(mode);
 
   visible.forEach((item, idx) => {
+    const url = buildItemUrl(item);
+
     const a = document.createElement('a');
     a.className = 'aprimo-nav-item';
-    a.href = buildItemUrl(item);
+    a.href = url;
     a.setAttribute('data-path', item.path);
     a.setAttribute('title', item.label);
     a.innerHTML = `
       <span class="aprimo-nav-icon">${item.icon}</span>
       <span class="aprimo-nav-label">${item.label}</span>
+      <span class="aprimo-nav-newtab-btn" role="button" tabindex="0" title="Open in new tab" aria-label="Open in new tab"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></span>
     `;
     if (isItemActive(item.path)) a.classList.add('aprimo-nav-item--active');
+
+    const newTabBtn = a.querySelector('.aprimo-nav-newtab-btn');
+    newTabBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      window.open(url, '_blank');
+    });
+    newTabBtn.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        e.stopPropagation();
+        window.open(url, '_blank');
+      }
+    });
+
     nav.appendChild(a);
 
     // Divider logic:
