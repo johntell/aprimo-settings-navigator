@@ -60,6 +60,15 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return false;
   }
 
+  if (message.type === 'OPEN_TAB_WITH_SIDEBAR') {
+    chrome.tabs.create({ url: message.url, active: true }, (newTab) => {
+      if (newTab?.id) {
+        chrome.storage.session.set({ [`sidebar_open_${newTab.id}`]: true });
+      }
+    });
+    return false;
+  }
+
   return false;
 });
 

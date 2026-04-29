@@ -165,16 +165,19 @@ function renderNavItems(mode) {
     if (isItemActive(item.path)) a.classList.add('aprimo-nav-item--active');
 
     const newTabBtn = a.querySelector('.aprimo-nav-newtab-btn');
+    const openInNewTab = () => {
+      chrome.runtime.sendMessage({ type: 'OPEN_TAB_WITH_SIDEBAR', url });
+    };
     newTabBtn.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
-      window.open(url, '_blank');
+      openInNewTab();
     });
     newTabBtn.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
         e.stopPropagation();
-        window.open(url, '_blank');
+        openInNewTab();
       }
     });
 
