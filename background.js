@@ -61,7 +61,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 
   if (message.type === 'OPEN_TAB_WITH_SIDEBAR') {
-    chrome.tabs.create({ url: message.url, active: true }, (newTab) => {
+    const opener = sender.tab;
+    chrome.tabs.create({
+      url: message.url,
+      active: true,
+      index: opener?.index !== undefined ? opener.index + 1 : undefined,
+      openerTabId: opener?.id,
+    }, (newTab) => {
       if (newTab?.id) {
         chrome.storage.session.set({ [`sidebar_open_${newTab.id}`]: true });
       }
