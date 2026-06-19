@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "Aprimo Settings Navigator",
-  "version": "1.0.0",
+  "name": "Settings Navigator",
+  "version": "1.0.1",
   "description": "Quick navigation between configuration areas on Aprimo DAM environments.",
   "icons": {
     "16":  "icons/icon16.png",
@@ -15,7 +15,7 @@
       "48":  "icons/icon48.png",
       "128": "icons/icon128.png"
     },
-    "default_title": "Aprimo Settings Navigator"
+    "default_title": "Settings Navigator"
   },
   "background": {
     "service_worker": "background.js"
