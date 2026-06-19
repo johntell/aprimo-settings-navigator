@@ -80,7 +80,15 @@ Search for **Aprimo Settings Navigator** and click Install.
 
 ## Keyboard Shortcut
 
-`Alt+A` — toggle the sidebar. If the shortcut isn't working, go to `chrome://extensions/shortcuts` and assign it manually (Chrome treats suggested keys as a hint, not a guarantee).
+We recommend setting a keyboard shortcut so you can toggle the sidebar without clicking the toolbar icon.
+
+**How to set it:**
+1. Go to `chrome://extensions/shortcuts`
+2. Find **Settings Navigator**
+3. Set the shortcut for **"Toggle the Aprimo Settings Navigator sidebar"** — this is the one to use. The other option ("Activate the extension") only opens the popup.
+4. Recommended: `Alt+A`, or `Alt+Shift+A` if `Alt+A` is already taken by another extension
+
+Chrome treats shortcuts as suggestions and may not assign one automatically. If the `Alt+A` badge in the popup footer is amber, click it to go directly to the shortcuts settings page.
 
 ## Privacy
 
