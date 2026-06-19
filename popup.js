@@ -563,6 +563,24 @@
     window.close();
   });
 
+  document.getElementById('shortcut-kbd').addEventListener('click', () => {
+    chrome.tabs.create({ url: 'chrome://extensions/shortcuts' });
+    window.close();
+  });
+
+  // ── Shortcut assignment detection ────────────────────────────────
+  const commands = await chrome.commands.getAll();
+  const toggleCmd = commands.find(c => c.name === 'toggle-sidebar');
+  if (toggleCmd?.shortcut) {
+    document.getElementById('shortcut-kbd').textContent = toggleCmd.shortcut;
+  } else {
+    document.getElementById('shortcut-warning').hidden = false;
+    document.getElementById('shortcut-fix-btn').addEventListener('click', () => {
+      chrome.tabs.create({ url: 'chrome://extensions/shortcuts' });
+      window.close();
+    });
+  }
+
   // ── 12. Initial render ───────────────────────────────────────────
   switchToTab(sidebarMode);
 

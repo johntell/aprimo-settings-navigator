@@ -67,6 +67,12 @@
 
     </div>
 
+    <!-- Shortcut warning strip (shown only when Alt+A is unassigned) -->
+    <div id="shortcut-warning" hidden>
+      ⚠ Keyboard shortcut not assigned —
+      <button id="shortcut-fix-btn">click here to fix</button>
+    </div>
+
     <!-- Footer: sidebar toggle -->
     <footer id="footer" hidden>
       <button id="sidebar-toggle-btn">
@@ -77,7 +83,10 @@
         </svg>
         <span id="sidebar-label">Show Sidebar</span>
       </button>
-      <kbd title="Keyboard shortcut">Alt+A</kbd>
+      <div id="shortcut-wrap">
+        <kbd id="shortcut-kbd">Alt+A</kbd>
+        <span id="shortcut-hint">Click to assign shortcut</span>
+      </div>
     </footer>
 
   </div>
