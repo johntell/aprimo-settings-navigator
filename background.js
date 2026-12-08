@@ -28,6 +28,54 @@ const NAV_ITEMS = [
   { id: 'sysparams',  label: 'System Parameters',   icon: '🔩', path: '/MarketingOps/#/management/SystemParameters',                       domain: 'marketingops', mode: 'productivity' },
 ];
 
+// ── Config Helpers (optional feature) ─────────────────────────────
+// Productivity config helpers (open-in-new-tab buttons, tree finder, DCT layout).
+// Off/on is stored in chrome.storage.local under CONFIG_HELPERS_KEY. The scripts are
+// NOT in the manifest: they are registered only while the option is on, so nothing
+// is injected into pages when it is off. Changes apply on the next page load.
+const CONFIG_HELPERS_KEY = 'config_helpers_enabled';
+const CONFIG_HELPERS_MATCHES = ['https://*.aprimo.com/*'];
+const CONFIG_HELPERS_SCRIPTS = [
+  { id: 'config-helpers-main',   js: ['config-helpers/content.js'], runAt: 'document_idle',  world: 'MAIN' },
+  { id: 'config-helpers-bridge', js: ['config-helpers/bridge.js'],  runAt: 'document_start' },
+].map(s => ({ ...s, matches: CONFIG_HELPERS_MATCHES, allFrames: true, persistAcrossSessions: true }));
+
+async function syncConfigHelpers() {
+  const stored = await chrome.storage.local.get(CONFIG_HELPERS_KEY);
+  const enabled = stored[CONFIG_HELPERS_KEY] === true; // default: off
+  const ids = CONFIG_HELPERS_SCRIPTS.map(s => s.id);
+  const existing = await chrome.scripting.getRegisteredContentScripts({ ids });
+  try {
+    if (enabled && existing.length !== ids.length) {
+      if (existing.length) await chrome.scripting.unregisterContentScripts({ ids: existing.map(s => s.id) });
+      await chrome.scripting.registerContentScripts(CONFIG_HELPERS_SCRIPTS);
+    } else if (!enabled && existing.length) {
+      await chrome.scripting.unregisterContentScripts({ ids: existing.map(s => s.id) });
+    }
+  } catch (err) {
+    console.error('Settings Navigator: could not sync config helpers', err);
+  }
+}
+
+chrome.runtime.onInstalled.addListener(syncConfigHelpers);
+chrome.runtime.onStartup.addListener(syncConfigHelpers);
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'local' && changes[CONFIG_HELPERS_KEY]) syncConfigHelpers();
+});
+
+// Opens a tab requested by config-helpers/bridge.js. Only https URLs on aprimo.com are allowed.
+function openConfigHelperTab(url, sender) {
+  let u;
+  try { u = new URL(url); } catch (_) { return; }
+  if (u.protocol !== 'https:' || !/(^|\.)aprimo\.com$/i.test(u.hostname)) return;
+  const props = { url: u.href, active: true };
+  if (sender.tab) {
+    props.openerTabId = sender.tab.id;
+    props.index = sender.tab.index + 1; // right next to the current tab
+  }
+  chrome.tabs.create(props);
+}
+
 // ── Keyboard shortcut ─────────────────────────────────────────────
 chrome.commands.onCommand.addListener((command) => {
   if (command === 'toggle-sidebar') {
@@ -37,6 +85,14 @@ chrome.commands.onCommand.addListener((command) => {
 
 // ── Message hub ───────────────────────────────────────────────────
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+
+  if (message.type === 'open-tab' && typeof message.url === 'string') {
+    // Ignore if the feature has been switched off since the page loaded.
+    chrome.storage.local.get(CONFIG_HELPERS_KEY).then((s) => {
+      if (s[CONFIG_HELPERS_KEY] === true) openConfigHelperTab(message.url, sender);
+    });
+    return false;
+  }
 
   if (message.type === 'GET_NAV_ITEMS') {
     sendResponse({ navItems: NAV_ITEMS });

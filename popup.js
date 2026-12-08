@@ -541,6 +541,24 @@
     btn.addEventListener('click', () => switchToTab(btn.getAttribute('data-tab')));
   });
 
+  // ── 10b. Config helpers toggle (optional feature) ────────────────
+  // Stored as config_helpers_enabled; background.js registers/unregisters the scripts.
+  const helpersToggle = document.getElementById('helpers-toggle');
+  const helpersReload = document.getElementById('helpers-reload');
+  const helpersStored = await chrome.storage.local.get('config_helpers_enabled');
+  helpersToggle.checked = helpersStored.config_helpers_enabled === true;
+  document.getElementById('options-row').hidden = false;
+
+  helpersToggle.addEventListener('change', async () => {
+    await chrome.storage.local.set({ config_helpers_enabled: helpersToggle.checked });
+    // Scripts are (un)registered for new page loads only, so the open tab needs a reload.
+    helpersReload.hidden = false;
+  });
+  document.getElementById('helpers-reload-btn').addEventListener('click', () => {
+    chrome.tabs.reload(chromeTab.id);
+    window.close();
+  });
+
   // ── 11. Sidebar toggle state ─────────────────────────────────────
   const storageKey = `sidebar_open_${chromeTab.id}`;
   const stateStored = await chrome.storage.session.get(storageKey);

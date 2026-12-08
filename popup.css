@@ -682,6 +682,75 @@ html, body {
   cursor: default;
 }
 
+/* ── Options row (config helpers toggle) ──── */
+#options-row {
+  padding: 8px 12px;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+  flex-shrink: 0;
+}
+
+#helpers-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+}
+
+#helpers-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+#helpers-title { font-size: 12.5px; font-weight: 600; color: var(--text); }
+#helpers-desc  { font-size: 10.5px; color: var(--text-xs); line-height: 1.3; }
+
+#helpers-toggle {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+#helpers-switch {
+  position: relative;
+  width: 32px;
+  height: 18px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  background: var(--border-hover);
+  transition: background 0.15s;
+}
+
+#helpers-switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--white);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: transform 0.15s;
+}
+
+#helpers-toggle:checked + #helpers-switch { background: var(--accent); }
+#helpers-toggle:checked + #helpers-switch::after { transform: translateX(14px); }
+#helpers-toggle:focus-visible + #helpers-switch { outline: 2px solid var(--accent-dark); outline-offset: 2px; }
+
+#helpers-reload {
+  margin-top: 5px;
+  font-size: 10.5px;
+  color: var(--text-dim);
+}
+
+#helpers-reload-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: var(--accent-dark);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 /* ── Footer ───────────────────────────────── */
 #footer {
   display: flex;

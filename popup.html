@@ -73,6 +73,22 @@
       <button id="shortcut-fix-btn">click here to fix</button>
     </div>
 
+    <!-- Optional feature: Productivity config helpers -->
+    <div id="options-row" hidden>
+      <label id="helpers-label" for="helpers-toggle">
+        <span id="helpers-text">
+          <span id="helpers-title">Config helpers</span>
+          <span id="helpers-desc">Open-in-tab buttons &amp; search in Productivity config pages</span>
+        </span>
+        <input type="checkbox" id="helpers-toggle" role="switch">
+        <span id="helpers-switch" aria-hidden="true"></span>
+      </label>
+      <div id="helpers-reload" hidden>
+        Applies on next page load —
+        <button type="button" id="helpers-reload-btn">reload this tab</button>
+      </div>
+    </div>
+
     <!-- Footer: sidebar toggle -->
     <footer id="footer" hidden>
       <button id="sidebar-toggle-btn">

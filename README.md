@@ -78,6 +78,14 @@ Search for **Aprimo Settings Navigator** and click Install.
 - Click **Show Sidebar** (or press `Alt+A`) to toggle the persistent sidebar
 - Switch to the **⭐ Custom** tab in the popup to reorder, hide, or add your own links
 
+## Config Helpers (optional)
+
+Turn on **Config helpers** with the switch at the bottom of the popup, then reload your Aprimo tab. It is off by default and nothing is injected into pages while it is off. On Marketing Ops (`/MarketingOps/`) pages it adds:
+
+- ↗ buttons to open Data Collection Templates, Checklists and Extended Attributes in a new tab
+- A find-by-ID/name box for the Available fields tree and the Attribute dropdown
+- A larger Fields box on the Data Collection Template edit page (right-hand column hidden)
+
 ## Keyboard Shortcut
 
 We recommend setting a keyboard shortcut so you can toggle the sidebar without clicking the toolbar icon.
@@ -105,6 +113,9 @@ aprimo-settings-navigator/
 ├── popup.js           # Popup logic
 ├── content.js         # Injected into Aprimo pages — builds/shows sidebar
 ├── content.css        # Sidebar styles (scoped to #aprimo-nav-sidebar)
+├── config-helpers/    # Optional feature, registered dynamically when toggled on
+│   ├── content.js     #   Page-world script (buttons, tree finder, layout)
+│   └── bridge.js      #   Relays open-tab requests to the service worker
 ├── PRIVACY.md         # Privacy policy
 └── icons/
     ├── icon16.png
