@@ -1,0 +1,47 @@
+{
+  "manifest_version": 3,
+  "name": "Aprimo Config Links",
+  "version": "1.6.2",
+  "description": "Adds buttons to open Data Collection Templates, Checklists and Extended Attributes in a new tab, plus a find-by-ID box for the Available fields tree.",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.aprimo.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": true,
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://*.aprimo.com/*"
+      ],
+      "js": [
+        "bridge.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Aprimo Config Links",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
+}
